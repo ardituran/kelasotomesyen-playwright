@@ -1,0 +1,115 @@
+import { Dialog, expect, Locator, Page } from '@playwright/test';
+import { Category } from '../data/products';
+
+function exactText(value: string): RegExp {
+  return new RegExp(`^${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+}
+
+export class ProductsPage {
+  readonly title: Locator;
+  readonly table: Locator;
+  readonly rows: Locator;
+  readonly searchInput: Locator;
+  readonly categoryFilter: Locator;
+  readonly addButton: Locator;
+  readonly refreshButton: Locator;
+  readonly logoutButton: Locator;
+  readonly previousPageButton: Locator;
+  readonly nextPageButton: Locator;
+  readonly emptyState: Locator;
+
+  constructor(private readonly page: Page) {
+    this.title = page.getByTestId('products-title');
+    this.table = page.locator('table');
+    this.rows = page.locator('table tbody tr');
+    this.searchInput = page.getByTestId('search-input');
+    this.categoryFilter = page.getByTestId('category-filter');
+    this.addButton = page.getByTestId('add-product-button-header');
+    this.refreshButton = page.getByTestId('refresh-button');
+    this.logoutButton = page.getByTestId('logout-button');
+    this.previousPageButton = page.getByTestId('previous-page-button');
+    this.nextPageButton = page.getByTestId('next-page-button');
+    this.emptyState = page.getByText('Belum ada produk yang cocok.');
+  }
+
+  async goto(): Promise<void> {
+    await this.page.goto('/products');
+    await this.expectLoaded();
+  }
+
+  async expectLoaded(): Promise<void> {
+    await expect(this.searchInput).toBeVisible();
+    await expect(this.addButton).toBeVisible();
+  }
+
+  /** Rows whose product name matches exactly, so -stock-1 never matches -stock-10. */
+  rowByName(name: string): Locator {
+    return this.rows.filter({
+      has: this.page.locator('[data-testid^="product-name-"]', { hasText: exactText(name) }),
+    });
+  }
+
+  async search(term: string): Promise<void> {
+    await this.searchInput.fill(term);
+  }
+
+  async filterByCategory(category: Category | 'Semua kategori'): Promise<void> {
+    await this.categoryFilter.selectOption({ label: category });
+  }
+
+  async openCreateForm(): Promise<void> {
+    await this.addButton.click();
+  }
+
+  async openEditForm(name: string): Promise<void> {
+    await this.rowByName(name).locator('button[data-testid^="edit-button-"]').click();
+  }
+
+  /**
+   * Deletes a row through the UI. The site asks for confirmation with a native
+   * window.confirm dialog, so the dialog is expected here.
+   * Returns the confirmation text for tests that want to assert it.
+   */
+  async deleteProduct(name: string, options: { accept?: boolean } = {}): Promise<string> {
+    const row = this.rowByName(name);
+    let message = '';
+    // The dialog listener must be attached before the click: an unhandled
+    // native dialog blocks the click action until it is answered.
+    const onDialog = (dialog: Dialog) => {
+      message = dialog.message();
+      if (options.accept ?? true) {
+        void dialog.accept();
+      } else {
+        void dialog.dismiss();
+      }
+    };
+    this.page.once('dialog', onDialog);
+    try {
+      await row.locator('button[data-testid^="delete-button-"]').click();
+    } finally {
+      this.page.off('dialog', onDialog);
+    }
+    return message;
+  }
+
+  pageButton(pageNumber: number): Locator {
+    return this.page.getByTestId(`page-button-${pageNumber}`);
+  }
+
+  async nextPage(): Promise<void> {
+    await this.nextPageButton.click();
+  }
+
+  async previousPage(): Promise<void> {
+    await this.previousPageButton.click();
+  }
+
+  async logout(): Promise<void> {
+    await this.logoutButton.click();
+    await expect(this.page).toHaveURL(/\/login$/);
+  }
+
+  async reloadProducts(): Promise<void> {
+    await this.refreshButton.click();
+  }
+}

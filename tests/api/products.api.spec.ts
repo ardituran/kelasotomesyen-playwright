@@ -1,0 +1,79 @@
+import { ENV } from '../../src/config/env';
+import { ProductInput, productPayload, toIsoDate } from '../../src/data/products';
+import { expect, test } from '../fixtures';
+
+test.describe('Products API contract', () => {
+  test('GET /products without a token returns 401', async ({ request }) => {
+    const response = await request.get(`${ENV.apiURL}/products`);
+
+    expect(response.status()).toBe(401);
+    expect(await response.json()).toMatchObject({
+      error: 'Bearer token wajib diisi melalui Authorize',
+    });
+  });
+
+  test('GET /products with a malformed token returns 401', async ({ request }) => {
+    const response = await request.get(`${ENV.apiURL}/products`, {
+      headers: { Authorization: 'Bearer not-a-real-jwt' },
+    });
+
+    expect(response.status()).toBe(401);
+  });
+
+  test('POST /products without required fields returns 400 and names the missing fields', async ({
+    productsApi,
+  }) => {
+    const response = await productsApi.create({});
+
+    expect(response.status()).toBe(400);
+    const body = (await response.json()) as { error: string };
+    expect(body.error).toContain('Field wajib belum diisi');
+    for (const field of ['name', 'description', 'price', 'stock', 'category', 'available_date']) {
+      expect(body.error).toContain(field);
+    }
+  });
+
+  test('creates, reads, updates and deletes a product', async ({ productsApi, runTag }) => {
+    const payload = productPayload({ name: `${runTag}-api-crud`, price: 21_000 });
+
+    const created = await productsApi.create(payload);
+    expect(created.status()).toBe(201);
+    const product = (await created.json()) as ProductInput & { id: string };
+    expect(product).toMatchObject({
+      name: payload.name,
+      price: payload.price,
+      stock: payload.stock,
+      category: payload.category,
+      available_date: payload.available_date,
+    });
+
+    const fetched = await productsApi.get(product.id);
+    expect(fetched.status()).toBe(200);
+    expect((await fetched.json()) as ProductInput).toMatchObject({ name: payload.name });
+
+    const updated = await productsApi.update(product.id, {
+      name: `${runTag}-api-crud-edited`,
+      price: 22_000,
+    });
+    expect(updated.status()).toBe(200);
+    expect(await updated.json()).toMatchObject({
+      name: `${runTag}-api-crud-edited`,
+      price: 22_000,
+    });
+
+    const deleted = await productsApi.remove(product.id);
+    expect(deleted.status()).toBe(204);
+
+    const afterDelete = await productsApi.get(product.id);
+    expect(afterDelete.status()).toBe(404);
+    expect(await afterDelete.json()).toMatchObject({ error: 'Produk tidak ditemukan' });
+  });
+
+  test('keeps available_date exactly as sent', async ({ productsApi, runTag, seedProduct }) => {
+    const date = toIsoDate(new Date(Date.UTC(2030, 0, 15)));
+    const product = await seedProduct({ name: `${runTag}-api-date`, available_date: date });
+
+    const fetched = await productsApi.get(product.id);
+    expect(await fetched.json()).toMatchObject({ available_date: date });
+  });
+});

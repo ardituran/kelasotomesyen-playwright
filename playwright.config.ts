@@ -1,0 +1,44 @@
+import 'dotenv/config';
+import { defineConfig, devices } from '@playwright/test';
+
+const baseURL = process.env.BASE_URL ?? 'https://test.kelasotomesyen.com';
+
+export default defineConfig({
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  // The shared test site is small and the machine running this repo has a
+  // limited browser budget, so keep parallelism modest and configurable.
+  workers: process.env.WORKERS ? Number(process.env.WORKERS) : 3,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL,
+    locale: 'id-ID',
+    timezoneId: 'Asia/Jakarta',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+  projects: [
+    {
+      name: 'setup',
+      testDir: './tests',
+      testMatch: /auth\.setup\.ts/,
+    },
+    {
+      name: 'api',
+      testDir: './tests/api',
+    },
+    {
+      name: 'chromium',
+      testDir: './tests/ui',
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: 'playwright/.auth/user.json',
+      },
+    },
+  ],
+});
