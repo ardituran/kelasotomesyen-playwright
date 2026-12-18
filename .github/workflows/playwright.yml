@@ -24,13 +24,26 @@ jobs:
 
       - run: npm run typecheck
 
-      - run: npx playwright test
+      - id: creds
+        env:
+          KLS_OTOMES_EMAIL: ${{ secrets.KLS_OTOMES_EMAIL }}
+          KLS_OTOMES_PASSWORD: ${{ secrets.KLS_OTOMES_PASSWORD }}
+        run: |
+          if [ -n "$KLS_OTOMES_EMAIL" ] && [ -n "$KLS_OTOMES_PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Repository secrets KLS_OTOMES_EMAIL / KLS_OTOMES_PASSWORD are not set, tests are skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.creds.outputs.ready == 'true'
+        run: npx playwright test
         env:
           KLS_OTOMES_EMAIL: ${{ secrets.KLS_OTOMES_EMAIL }}
           KLS_OTOMES_PASSWORD: ${{ secrets.KLS_OTOMES_PASSWORD }}
           WORKERS: 2
 
-      - if: always()
+      - if: always() && steps.creds.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
