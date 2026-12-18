@@ -7,6 +7,7 @@ test.describe('Product CRUD (UI)', () => {
   test('creates a product with a typed price and a date from the calendar', async ({
     page,
     runTag,
+    productsApi,
   }) => {
     const products = new ProductsPage(page);
     await products.goto();
@@ -39,6 +40,13 @@ test.describe('Product CRUD (UI)', () => {
     await expect(row).toContainText('Books');
     await expect(row).toContainText('15.000');
     await expect(row.locator('td:nth-child(6)')).toHaveText('Hampir Habis');
+
+    // The API confirms what the table shows. Taking productsApi also registers
+    // this test for the prefix cleanup in teardown.
+    const saved = await productsApi.listProducts();
+    expect(saved.find((product) => product.name === name)?.available_date).toBe(
+      toIsoDate(availableDate),
+    );
   });
 
   test('edits an existing product', async ({ page, runTag, seedProduct }) => {
