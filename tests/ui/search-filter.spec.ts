@@ -36,18 +36,14 @@ test.describe('Search and category filter', () => {
     await products.goto();
     await products.filterByCategory('Toys');
 
+    // Wait until the table has rendered rows, then check that every visible
+    // category is Toys. Reading the table before rows exist would pass by luck.
     await expect
       .poll(async () => {
         const cells = await page.locator('table tbody tr td:nth-child(2)').allInnerTexts();
-        return cells.map((cell) => cell.trim());
+        return [...new Set(cells.map((cell) => cell.trim()))].sort().join('|');
       })
-      .not.toContain('Books');
-
-    const categories = (await page.locator('table tbody tr td:nth-child(2)').allInnerTexts()).map(
-      (cell) => cell.trim(),
-    );
-    expect(categories.length).toBeGreaterThan(0);
-    expect(categories.every((category) => category === 'Toys')).toBe(true);
+      .toBe('Toys');
 
     await products.search(runTag);
     await expect(products.rowByName(toys.name)).toBeVisible();
