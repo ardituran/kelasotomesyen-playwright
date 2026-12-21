@@ -27,29 +27,39 @@ export class ProductsApi {
   }
 
   async list(): Promise<APIResponse> {
-    return this.request.get(`${this.baseURL}/products`, { headers: this.headers() });
+    return this.withRetry(() =>
+      this.request.get(`${this.baseURL}/products`, { headers: this.headers() }),
+    );
   }
 
   async get(id: string): Promise<APIResponse> {
-    return this.request.get(`${this.baseURL}/products/${id}`, { headers: this.headers() });
+    return this.withRetry(() =>
+      this.request.get(`${this.baseURL}/products/${id}`, { headers: this.headers() }),
+    );
   }
 
   async create(product: Partial<ProductInput>): Promise<APIResponse> {
-    return this.request.post(`${this.baseURL}/products`, {
-      headers: this.headers(),
-      data: product,
-    });
+    return this.withRetry(() =>
+      this.request.post(`${this.baseURL}/products`, {
+        headers: this.headers(),
+        data: product,
+      }),
+    );
   }
 
   async update(id: string, patch: Partial<ProductInput>): Promise<APIResponse> {
-    return this.request.patch(`${this.baseURL}/products/${id}`, {
-      headers: this.headers(),
-      data: patch,
-    });
+    return this.withRetry(() =>
+      this.request.patch(`${this.baseURL}/products/${id}`, {
+        headers: this.headers(),
+        data: patch,
+      }),
+    );
   }
 
   async remove(id: string): Promise<APIResponse> {
-    return this.request.delete(`${this.baseURL}/products/${id}`, { headers: this.headers() });
+    return this.withRetry(() =>
+      this.request.delete(`${this.baseURL}/products/${id}`, { headers: this.headers() }),
+    );
   }
 
   async createProduct(product: ProductInput): Promise<Product> {
@@ -80,6 +90,22 @@ export class ProductsApi {
       await this.remove(product.id);
     }
     return mine.length;
+  }
+
+  /**
+   * The shared site answers 429 with "Batas latihan tercapai" when the class
+   * exceeds its request budget. Wait and try again instead of failing the test.
+   */
+  private async withRetry(send: () => Promise<APIResponse>): Promise<APIResponse> {
+    let response = await send();
+    for (let attempt = 1; attempt <= 3 && response.status() === 429; attempt += 1) {
+      const retryAfter = Number(response.headers()['retry-after']);
+      const waitMs = retryAfter > 0 ? retryAfter * 1000 : attempt * 15_000;
+      console.warn(`[api] 429 rate limit, waiting ${Math.round(waitMs / 1000)}s`);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      response = await send();
+    }
+    return response;
   }
 
   private headers(): Record<string, string> {
