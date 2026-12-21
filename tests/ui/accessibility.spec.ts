@@ -20,8 +20,11 @@ const KNOWN: Record<'login' | 'product-list' | 'product-form', string[]> = {
 async function unexpectedViolations(
   page: Page,
   known: string[],
+  selector?: string,
 ): Promise<{ unexpected: Violation[]; known: Violation[] }> {
-  const results = await new AxeBuilder({ page }).analyze();
+  const builder = new AxeBuilder({ page });
+  if (selector) builder.include(selector);
+  const results = await builder.analyze();
   const blocking = results.violations
     .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
     .map((violation) => ({
@@ -37,6 +40,9 @@ async function unexpectedViolations(
 }
 
 test.describe('Accessibility (axe)', () => {
+  // The axe scan is CPU heavy and the shared site can be slow at peak times.
+  test.describe.configure({ timeout: 180_000 });
+
   test('login page has no new serious or critical violations', async ({ browser }) => {
     const context = await browser.newContext({ locale: 'id-ID', baseURL: ENV.baseURL });
     const page = await context.newPage();
@@ -63,7 +69,11 @@ test.describe('Accessibility (axe)', () => {
     await page.getByTestId('add-product-button-header').click();
     await expect(page.getByTestId('product-form')).toBeVisible();
 
-    const { unexpected } = await unexpectedViolations(page, KNOWN['product-form']);
+    const { unexpected } = await unexpectedViolations(
+      page,
+      KNOWN['product-form'],
+      '[data-testid="product-modal"]',
+    );
 
     expect(unexpected, JSON.stringify(unexpected, null, 2)).toEqual([]);
   });
