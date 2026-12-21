@@ -87,13 +87,15 @@ npm run test:smoke      # tests tagged @smoke only
 npm run report          # open the HTML report
 ```
 
-`WORKERS` overrides the default of 3 parallel workers. Keep it low: the test site is small and a high worker count makes tests time out rather than run faster.
+`WORKERS` overrides the default of 3 parallel workers. Keep it low: the test site is small, and a high worker count makes tests time out rather than run faster.
+
+The shared site also rate limits requests and answers `429` with "Batas latihan tercapai". The API helper waits and retries up to three times on a `429`, and CI runs with `WORKERS=1` so the browser stays under the limit.
 
 Visual baselines were recorded on Linux with Chromium. If a snapshot fails after an intentional UI change, regenerate it with `npx playwright test tests/ui/visual.spec.ts --update-snapshots`. A small pixel difference is tolerated through `maxDiffPixelRatio: 0.01`.
 
 ## CI
 
-`.github/workflows/playwright.yml` runs lint, format check, typecheck and `npm test` on push to `main`, on pull requests and on manual dispatch. Credentials come from the `KLS_OTOMES_EMAIL` and `KLS_OTOMES_PASSWORD` repository secrets; the HTML report is uploaded as an artifact.
+`.github/workflows/playwright.yml` runs lint, format check, typecheck and `npm test` with one worker on push to `main`, on pull requests and on manual dispatch. Credentials come from the `KLS_OTOMES_EMAIL` and `KLS_OTOMES_PASSWORD` repository secrets; the HTML report is uploaded as an artifact.
 
 ## Notes and limits
 

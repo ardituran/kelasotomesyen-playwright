@@ -13,7 +13,7 @@ const bddTestDir = defineBddConfig({
 });
 
 export default defineConfig({
-  timeout: 90_000,
+  timeout: 120_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
