@@ -13,19 +13,33 @@ The suite is deliberately plain: `@playwright/test` only, page objects, fixtures
 
 ## Coverage
 
-| Spec | What it checks |
-| --- | --- |
-| `tests/api/auth.api.spec.ts` | Login returns a token; wrong password returns 400. |
-| `tests/api/products.api.spec.ts` | 401 without or with a malformed token; 400 names missing fields; full create → read → update → delete; `available_date` stored verbatim. |
-| `tests/ui/auth.spec.ts` | Unauthenticated redirect, valid login, invalid login error, native empty-submit validation, logout. |
-| `tests/ui/product-crud.spec.ts` | Create with datepicker date, edit, delete with native `window.confirm` (accepted and dismissed). |
-| `tests/ui/search-filter.spec.ts` | Client-side search across pages, empty state, category filter. |
-| `tests/ui/pagination.spec.ts` | Ten rows per page, next and previous page. |
-| `tests/ui/product-status.spec.ts` | Stock badge at the 0, 1 and 10 boundaries (`Habis`, `Hampir Habis`, `Tersedia`). |
-| `tests/ui/date-picker.spec.ts` | Day selection updates label and hidden value; month navigation; popover closes after choosing. |
-| `tests/ui/validation.spec.ts` | Missing date error, required fields, price multiple of 1000, negative price. |
+| Spec                              | What it checks                                                                                                                           |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/api/auth.api.spec.ts`      | Login returns a token; wrong password returns 400.                                                                                       |
+| `tests/api/products.api.spec.ts`  | 401 without or with a malformed token; 400 names missing fields; full create → read → update → delete; `available_date` stored verbatim. |
+| `tests/ui/auth.spec.ts`           | Unauthenticated redirect, valid login, invalid login error, native empty-submit validation, logout.                                      |
+| `tests/ui/product-crud.spec.ts`   | Create with datepicker date, edit, delete with native `window.confirm` (accepted and dismissed).                                         |
+| `tests/ui/search-filter.spec.ts`  | Client-side search across pages, empty state, category filter.                                                                           |
+| `tests/ui/pagination.spec.ts`     | Ten rows per page, next and previous page.                                                                                               |
+| `tests/ui/product-status.spec.ts` | Stock badge at the 0, 1 and 10 boundaries (`Habis`, `Hampir Habis`, `Tersedia`).                                                         |
+| `tests/ui/date-picker.spec.ts`    | Day selection updates label and hidden value; month navigation; popover closes after choosing.                                           |
+| `tests/ui/validation.spec.ts`     | Missing date error, required fields, price multiple of 1000, negative price.                                                             |
+| `tests/ui/accessibility.spec.ts`  | axe scan on the login page, product list and product form; fails on any serious or critical finding not already known on the site.       |
 
-28 tests in total: 7 API, 20 UI, 1 auth setup.
+31 tests in total: 7 API, 23 UI, 1 auth setup.
+
+Tests marked `@smoke` cover the shortest happy path: API login, API create, UI login, UI create, and search. Run them with `npm run test:smoke`.
+
+### Known accessibility findings
+
+The shared test site currently has these serious findings. They are recorded in `tests/ui/accessibility.spec.ts` so they do not break the build, and the test fails when a new rule appears.
+
+| Page         | Rule                                                     | What it is                                                |
+| ------------ | -------------------------------------------------------- | --------------------------------------------------------- |
+| Login        | `color-contrast`                                         | Footer text is too light against its background.          |
+| Product list | `color-contrast`                                         | Subtitle text is just under the contrast limit.           |
+| Product list | `label-content-name-mismatch`                            | The profile button label does not match its visible text. |
+| Product form | both of the above, plus the same subtitle contrast issue |                                                           |
 
 ## Layout
 
@@ -51,9 +65,12 @@ npx playwright install chromium
 cp .env.example .env    # fill in KLS_OTOMES_EMAIL and KLS_OTOMES_PASSWORD
 
 npm run typecheck
+npm run lint            # ESLint
+npm run format:check    # Prettier check, format fixes with npm run format
 npm test                # everything
 npm run test:api        # API contract only
 npm run test:ui         # UI only (runs the login setup first)
+npm run test:smoke      # tests tagged @smoke only
 npm run report          # open the HTML report
 ```
 
@@ -61,7 +78,7 @@ npm run report          # open the HTML report
 
 ## CI
 
-`.github/workflows/playwright.yml` runs typecheck and the full suite on push to `main`, on pull requests and on manual dispatch. Credentials come from the `KLS_OTOMES_EMAIL` and `KLS_OTOMES_PASSWORD` repository secrets; the HTML report is uploaded as an artifact.
+`.github/workflows/playwright.yml` runs typecheck, lint, format check and the full suite on push to `main`, on pull requests and on manual dispatch. Credentials come from the `KLS_OTOMES_EMAIL` and `KLS_OTOMES_PASSWORD` repository secrets; the HTML report is uploaded as an artifact.
 
 ## Notes and limits
 

@@ -4,50 +4,50 @@ import { ProductsPage } from '../../src/pages/products-page';
 import { expect, test } from '../fixtures';
 
 test.describe('Product CRUD (UI)', () => {
-  test('creates a product with a typed price and a date from the calendar', async ({
-    page,
-    runTag,
-    productsApi,
-  }) => {
-    const products = new ProductsPage(page);
-    await products.goto();
-    await products.openCreateForm();
+  test(
+    'creates a product with a typed price and a date from the calendar',
+    { tag: '@smoke' },
+    async ({ page, runTag, productsApi }) => {
+      const products = new ProductsPage(page);
+      await products.goto();
+      await products.openCreateForm();
 
-    const form = new ProductFormModal(page);
-    await form.expectOpen();
+      const form = new ProductFormModal(page);
+      await form.expectOpen();
 
-    const name = `${runTag}-ui-create`;
-    const availableDate = addDays(todayInJakarta(), 10);
+      const name = `${runTag}-ui-create`;
+      const availableDate = addDays(todayInJakarta(), 10);
 
-    await form.fill({
-      name,
-      price: '15000',
-      stock: '4',
-      category: 'Books',
-      description: 'Created from the Playwright UI test',
-    });
+      await form.fill({
+        name,
+        price: '15000',
+        stock: '4',
+        category: 'Books',
+        description: 'Created from the Playwright UI test',
+      });
 
-    const clickedDay = await form.datePicker.selectDate(availableDate);
-    await expect(form.datePicker.trigger).toContainText(clickedDay);
-    await expect(form.datePicker.hiddenInput).toHaveValue(toIsoDate(availableDate));
+      const clickedDay = await form.datePicker.selectDate(availableDate);
+      await expect(form.datePicker.trigger).toContainText(clickedDay);
+      await expect(form.datePicker.hiddenInput).toHaveValue(toIsoDate(availableDate));
 
-    await form.submit();
-    await form.expectClosed();
+      await form.submit();
+      await form.expectClosed();
 
-    await products.search(name);
-    const row = products.rowByName(name);
-    await expect(row).toBeVisible();
-    await expect(row).toContainText('Books');
-    await expect(row).toContainText('15.000');
-    await expect(row.locator('td:nth-child(6)')).toHaveText('Hampir Habis');
+      await products.search(name);
+      const row = products.rowByName(name);
+      await expect(row).toBeVisible();
+      await expect(row).toContainText('Books');
+      await expect(row).toContainText('15.000');
+      await expect(row.locator('td:nth-child(6)')).toHaveText('Hampir Habis');
 
-    // The API confirms what the table shows. Taking productsApi also registers
-    // this test for the prefix cleanup in teardown.
-    const saved = await productsApi.listProducts();
-    expect(saved.find((product) => product.name === name)?.available_date).toBe(
-      toIsoDate(availableDate),
-    );
-  });
+      // The API confirms what the table shows. Taking productsApi also registers
+      // this test for the prefix cleanup in teardown.
+      const saved = await productsApi.listProducts();
+      expect(saved.find((product) => product.name === name)?.available_date).toBe(
+        toIsoDate(availableDate),
+      );
+    },
+  );
 
   test('edits an existing product', async ({ page, runTag, seedProduct }) => {
     const product = await seedProduct({

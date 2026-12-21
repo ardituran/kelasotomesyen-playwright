@@ -12,9 +12,7 @@ test.describe('Custom datepicker', () => {
     await new ProductFormModal(page).expectOpen();
   });
 
-  test('selecting a day updates the trigger label and the hidden ISO value', async ({
-    page,
-  }) => {
+  test('selecting a day updates the trigger label and the hidden ISO value', async ({ page }) => {
     const picker = new DatePicker(page);
     const target = addDays(todayInJakarta(), 1);
 
@@ -42,9 +40,7 @@ test.describe('Custom datepicker', () => {
     await expect(picker.monthHeading).toHaveText(monthLabel(today));
   });
 
-  test('calendar opens on the current month and closes after choosing a day', async ({
-    page,
-  }) => {
+  test('calendar opens on the current month and closes after choosing a day', async ({ page }) => {
     const picker = new DatePicker(page);
     const today = todayInJakarta();
 
