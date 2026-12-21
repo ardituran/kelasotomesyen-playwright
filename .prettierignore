@@ -4,3 +4,4 @@ test-results/
 blob-report/
 playwright/.auth/
 package-lock.json
+.features-gen/

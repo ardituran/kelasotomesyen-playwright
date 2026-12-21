@@ -1,7 +1,16 @@
 import 'dotenv/config';
 import { defineConfig, devices } from '@playwright/test';
+import { defineBddConfig } from 'playwright-bdd';
 
 const baseURL = process.env.BASE_URL ?? 'https://test.kelasotomesyen.com';
+
+// playwright-bdd turns the Gherkin files in features/ into Playwright tests
+// inside .features-gen/ before each run.
+const bddTestDir = defineBddConfig({
+  features: ['features/**/*.feature'],
+  steps: ['tests/bdd/steps/**/*.ts', 'tests/fixtures.ts'],
+  outputDir: '.features-gen',
+});
 
 export default defineConfig({
   timeout: 90_000,
@@ -30,6 +39,15 @@ export default defineConfig({
     {
       name: 'api',
       testDir: './tests/api',
+    },
+    {
+      name: 'bdd',
+      testDir: bddTestDir,
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: 'playwright/.auth/user.json',
+      },
     },
     {
       name: 'chromium',

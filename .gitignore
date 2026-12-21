@@ -6,3 +6,6 @@ playwright/.cache/
 playwright/.auth/
 .env
 .DS_Store
+
+# Generated BDD tests
+.features-gen/

@@ -4,17 +4,19 @@
   "private": true,
   "description": "Playwright + TypeScript automation for test.kelasotomesyen.com: UI flows, API seeding, custom datepicker, boundary cases.",
   "scripts": {
-    "test": "playwright test",
+    "test": "bddgen test && playwright test",
     "test:ui": "playwright test --project=chromium",
     "test:api": "playwright test --project=api",
     "test:headed": "playwright test --project=chromium --headed",
     "test:debug": "playwright test --debug",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
-    "test:smoke": "playwright test --grep @smoke",
+    "test:smoke": "bddgen test && playwright test --grep @smoke",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "bddgen": "bddgen test",
+    "test:bdd": "bddgen test && playwright test --project=bdd"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -24,6 +26,7 @@
     "dotenv": "^16.4.7",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",
+    "playwright-bdd": "^10.0.0",
     "prettier": "^3.10.3",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.76.0"

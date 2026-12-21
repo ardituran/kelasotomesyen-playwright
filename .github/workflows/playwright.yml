@@ -41,7 +41,7 @@ jobs:
           fi
 
       - if: steps.creds.outputs.ready == 'true'
-        run: npx playwright test
+        run: npm test
         env:
           KLS_OTOMES_EMAIL: ${{ secrets.KLS_OTOMES_EMAIL }}
           KLS_OTOMES_PASSWORD: ${{ secrets.KLS_OTOMES_PASSWORD }}

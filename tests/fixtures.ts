@@ -1,4 +1,5 @@
-import { test as base, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test as base } from 'playwright-bdd';
 import { ProductsApi } from '../src/api/products-api';
 import { ENV, assertCredentials } from '../src/config/env';
 import { Product, ProductInput, productPayload } from '../src/data/products';
