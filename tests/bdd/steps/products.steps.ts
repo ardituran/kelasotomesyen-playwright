@@ -22,7 +22,7 @@ Given('the product list is open', async ({ page }) => {
 
 When(
   'the user creates a product {string} with stock {int} and a date {int} days from today',
-  async ({ page, runTag }, name: string, stock: number, days: number) => {
+  async ({ page, runTag, productsApi }, name: string, stock: number, days: number) => {
     const products = new ProductsPage(page);
     await products.openCreateForm();
 
@@ -40,6 +40,10 @@ When(
     await form.expectClosed();
 
     await products.search(fullName(runTag, name));
+
+    // Taking productsApi registers the prefix cleanup in teardown.
+    const saved = await productsApi.listProducts();
+    expect(saved.some((product) => product.name === fullName(runTag, name))).toBe(true);
   },
 );
 
