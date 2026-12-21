@@ -43,15 +43,15 @@ test.describe('Create product validation', () => {
     await form.submit();
 
     await expect(form.root).toBeVisible();
-    expect(
-      await form.nameInput.evaluate((el: HTMLInputElement) => el.validity.valueMissing),
-    ).toBe(true);
-    expect(
-      await form.priceInput.evaluate((el: HTMLInputElement) => el.validity.valueMissing),
-    ).toBe(true);
-    expect(
-      await form.stockInput.evaluate((el: HTMLInputElement) => el.validity.valueMissing),
-    ).toBe(true);
+    expect(await form.nameInput.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(
+      true,
+    );
+    expect(await form.priceInput.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(
+      true,
+    );
+    expect(await form.stockInput.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(
+      true,
+    );
     expect(
       await form.descriptionInput.evaluate((el: HTMLTextAreaElement) => el.validity.valueMissing),
     ).toBe(true);
@@ -61,14 +61,14 @@ test.describe('Create product validation', () => {
     const form = new ProductFormModal(page);
 
     await form.priceInput.fill('1500');
-    expect(
-      await form.priceInput.evaluate((el: HTMLInputElement) => el.validity.stepMismatch),
-    ).toBe(true);
+    expect(await form.priceInput.evaluate((el: HTMLInputElement) => el.validity.stepMismatch)).toBe(
+      true,
+    );
 
     await form.priceInput.fill('15000');
-    expect(
-      await form.priceInput.evaluate((el: HTMLInputElement) => el.validity.stepMismatch),
-    ).toBe(false);
+    expect(await form.priceInput.evaluate((el: HTMLInputElement) => el.validity.stepMismatch)).toBe(
+      false,
+    );
 
     await form.priceInput.fill('-1000');
     expect(

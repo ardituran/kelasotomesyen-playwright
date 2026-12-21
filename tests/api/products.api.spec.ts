@@ -33,41 +33,45 @@ test.describe('Products API contract', () => {
     }
   });
 
-  test('creates, reads, updates and deletes a product', async ({ productsApi, runTag }) => {
-    const payload = productPayload({ name: `${runTag}-api-crud`, price: 21_000 });
+  test(
+    'creates, reads, updates and deletes a product',
+    { tag: '@smoke' },
+    async ({ productsApi, runTag }) => {
+      const payload = productPayload({ name: `${runTag}-api-crud`, price: 21_000 });
 
-    const created = await productsApi.create(payload);
-    expect(created.status()).toBe(201);
-    const product = (await created.json()) as ProductInput & { id: string };
-    expect(product).toMatchObject({
-      name: payload.name,
-      price: payload.price,
-      stock: payload.stock,
-      category: payload.category,
-      available_date: payload.available_date,
-    });
+      const created = await productsApi.create(payload);
+      expect(created.status()).toBe(201);
+      const product = (await created.json()) as ProductInput & { id: string };
+      expect(product).toMatchObject({
+        name: payload.name,
+        price: payload.price,
+        stock: payload.stock,
+        category: payload.category,
+        available_date: payload.available_date,
+      });
 
-    const fetched = await productsApi.get(product.id);
-    expect(fetched.status()).toBe(200);
-    expect((await fetched.json()) as ProductInput).toMatchObject({ name: payload.name });
+      const fetched = await productsApi.get(product.id);
+      expect(fetched.status()).toBe(200);
+      expect((await fetched.json()) as ProductInput).toMatchObject({ name: payload.name });
 
-    const updated = await productsApi.update(product.id, {
-      name: `${runTag}-api-crud-edited`,
-      price: 22_000,
-    });
-    expect(updated.status()).toBe(200);
-    expect(await updated.json()).toMatchObject({
-      name: `${runTag}-api-crud-edited`,
-      price: 22_000,
-    });
+      const updated = await productsApi.update(product.id, {
+        name: `${runTag}-api-crud-edited`,
+        price: 22_000,
+      });
+      expect(updated.status()).toBe(200);
+      expect(await updated.json()).toMatchObject({
+        name: `${runTag}-api-crud-edited`,
+        price: 22_000,
+      });
 
-    const deleted = await productsApi.remove(product.id);
-    expect(deleted.status()).toBe(204);
+      const deleted = await productsApi.remove(product.id);
+      expect(deleted.status()).toBe(204);
 
-    const afterDelete = await productsApi.get(product.id);
-    expect(afterDelete.status()).toBe(404);
-    expect(await afterDelete.json()).toMatchObject({ error: 'Produk tidak ditemukan' });
-  });
+      const afterDelete = await productsApi.get(product.id);
+      expect(afterDelete.status()).toBe(404);
+      expect(await afterDelete.json()).toMatchObject({ error: 'Produk tidak ditemukan' });
+    },
+  );
 
   test('keeps available_date exactly as sent', async ({ productsApi, runTag, seedProduct }) => {
     const date = toIsoDate(new Date(Date.UTC(2030, 0, 15)));

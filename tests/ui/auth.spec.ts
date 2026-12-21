@@ -14,7 +14,7 @@ test.describe('Authentication (UI)', () => {
     await expect(page.getByTestId('login-email-input')).toBeVisible();
   });
 
-  test('valid credentials open the product lab', async ({ page }) => {
+  test('valid credentials open the product lab', { tag: '@smoke' }, async ({ page }) => {
     assertCredentials();
     const login = new LoginPage(page);
     await login.goto();

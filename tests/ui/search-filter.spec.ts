@@ -2,17 +2,21 @@ import { ProductsPage } from '../../src/pages/products-page';
 import { expect, test } from '../fixtures';
 
 test.describe('Search and category filter', () => {
-  test('search narrows the table to the matching product', async ({ page, runTag, seedProduct }) => {
-    const match = await seedProduct({ name: `${runTag}-kopi-enak` });
-    const other = await seedProduct({ name: `${runTag}-teh-manis` });
+  test(
+    'search narrows the table to the matching product',
+    { tag: '@smoke' },
+    async ({ page, runTag, seedProduct }) => {
+      const match = await seedProduct({ name: `${runTag}-kopi-enak` });
+      const other = await seedProduct({ name: `${runTag}-teh-manis` });
 
-    const products = new ProductsPage(page);
-    await products.goto();
-    await products.search(`${runTag}-kopi`);
+      const products = new ProductsPage(page);
+      await products.goto();
+      await products.search(`${runTag}-kopi`);
 
-    await expect(products.rowByName(match.name)).toBeVisible();
-    await expect(products.rowByName(other.name)).toHaveCount(0);
-  });
+      await expect(products.rowByName(match.name)).toBeVisible();
+      await expect(products.rowByName(other.name)).toHaveCount(0);
+    },
+  );
 
   test('shows the empty state when nothing matches', async ({ page, runTag }) => {
     const products = new ProductsPage(page);

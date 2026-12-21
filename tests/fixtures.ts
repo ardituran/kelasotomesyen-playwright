@@ -13,6 +13,8 @@ type Fixtures = {
 };
 
 export const test = base.extend<Fixtures>({
+  // Playwright requires the destructuring pattern for fixtures with no dependencies.
+  // eslint-disable-next-line no-empty-pattern
   runTag: async ({}, use) => {
     const suffix = Math.random().toString(36).slice(2, 6);
     await use(`AUTO-${Date.now().toString(36)}-${suffix}`);
