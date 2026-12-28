@@ -10,15 +10,20 @@ import { expect, test } from '../fixtures';
 // here so the download request carries a session that still exists.
 test.use({ storageState: { cookies: [], origins: [] } });
 
+async function signInAndOpenProducts(page: import('@playwright/test').Page) {
+  assertCredentials();
+  const login = new LoginPage(page);
+  await login.goto();
+  await login.login(ENV.email, ENV.password);
+
+  const products = new ProductsPage(page);
+  await products.expectLoaded();
+  return products;
+}
+
 test.describe('Android APK download', () => {
   test('the download button serves a non-empty APK file', async ({ page }) => {
-    assertCredentials();
-    const login = new LoginPage(page);
-    await login.goto();
-    await login.login(ENV.email, ENV.password);
-
-    const products = new ProductsPage(page);
-    await products.expectLoaded();
+    await signInAndOpenProducts(page);
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Unduh APK Android' }).click();
@@ -31,5 +36,20 @@ test.describe('Android APK download', () => {
     expect(bytes.length).toBeGreaterThan(0);
     // An APK is a zip archive, so the first two bytes are "PK".
     expect(bytes.subarray(0, 2).toString()).toBe('PK');
+  });
+
+  test('shows an alert when the download request fails', async ({ page }) => {
+    await page.route('**/api/download/android', (route) =>
+      route.fulfill({
+        status: 403,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Batas unduhan tercapai.', status: 403 }),
+      }),
+    );
+
+    await signInAndOpenProducts(page);
+    await page.getByRole('button', { name: 'Unduh APK Android' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText('Gagal mengunduh APK. Coba lagi.');
   });
 });

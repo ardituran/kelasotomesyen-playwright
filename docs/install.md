@@ -61,7 +61,7 @@ Rules for `.env`:
 ## 5. Run the suite
 
 ```bash
-npm test                # everything, 55 tests, about 10 minutes on one worker
+npm test                # everything, 57 tests, about 10 minutes on one worker
 npm run test:smoke      # 6 shortest happy-path tests, good first run
 npm run test:api        # API contract only, under a minute
 npm run test:ui         # UI only, runs the login setup first
@@ -74,7 +74,7 @@ On a laptop the default is 3 parallel workers. For a stable run that matches CI:
 WORKERS=1 npm test
 ```
 
-The site rate limits bursts with `429 Batas latihan tercapai`. The API client retries three times on `429`, and `WORKERS=1` keeps the browser under the limit. A full one-worker run takes about 11 minutes and should end with `55 passed`.
+The site rate limits bursts with `429 Batas latihan tercapai`. The API client retries three times on `429`, and `WORKERS=1` keeps the browser under the limit. A full one-worker run takes about 11 minutes and should end with `57 passed`.
 
 ## 6. Other everyday commands
 
@@ -101,7 +101,7 @@ npx playwright test -g "datepicker"                 # tests whose name matches
 
 After step 5 you should see:
 
-- `55 passed` and no leftover products on the site.
+- `57 passed` and no leftover products on the site.
 - A folder `playwright-report/` with `index.html`. Open it with `npm run report`.
 - A file `playwright/.auth/user.json`. It holds a live session token. It is gitignored, so do not share or commit it.
 

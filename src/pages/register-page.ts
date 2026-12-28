@@ -20,7 +20,7 @@ export class RegisterPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/register');
+    await this.page.goto('/register', { waitUntil: 'domcontentloaded' });
     await expect(this.fullNameInput).toBeVisible();
   }
 
