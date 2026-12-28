@@ -80,4 +80,38 @@ test.describe('Products API contract', () => {
     const fetched = await productsApi.get(product.id);
     expect(await fetched.json()).toMatchObject({ available_date: date });
   });
+
+  test('write requests without a token return 401', async ({ request }) => {
+    const id = crypto.randomUUID();
+    const payload = { name: 'tanpa-token', price: 1000, stock: 1 };
+    const calls = [
+      request.post(`${ENV.apiURL}/products`, { data: payload }),
+      request.patch(`${ENV.apiURL}/products/${id}`, { data: payload }),
+      request.delete(`${ENV.apiURL}/products/${id}`),
+    ];
+
+    for (const response of await Promise.all(calls)) {
+      expect(response.status()).toBe(401);
+      expect(await response.json()).toMatchObject({
+        error: 'Bearer token wajib diisi melalui Authorize',
+      });
+    }
+  });
+
+  test('reading and updating an unknown product return 404', async ({ productsApi }) => {
+    const id = crypto.randomUUID();
+    const calls = [productsApi.get(id), productsApi.update(id, { name: 'tidak-ada' })];
+
+    for (const response of await Promise.all(calls)) {
+      expect(response.status()).toBe(404);
+      expect(await response.json()).toMatchObject({ error: 'Produk tidak ditemukan' });
+    }
+  });
+
+  test('deleting an unknown product still returns 204', async ({ productsApi }) => {
+    // The endpoint is idempotent: a second delete of the same id is not an error.
+    const response = await productsApi.remove(crypto.randomUUID());
+
+    expect(response.status()).toBe(204);
+  });
 });

@@ -17,6 +17,7 @@ export class ProductsPage {
   readonly previousPageButton: Locator;
   readonly nextPageButton: Locator;
   readonly emptyState: Locator;
+  readonly summaryStrip: Locator;
 
   constructor(private readonly page: Page) {
     this.title = page.getByTestId('products-title');
@@ -30,6 +31,7 @@ export class ProductsPage {
     this.previousPageButton = page.getByTestId('previous-page-button');
     this.nextPageButton = page.getByTestId('next-page-button');
     this.emptyState = page.getByText('Belum ada produk yang cocok.');
+    this.summaryStrip = page.locator('.summary-strip');
   }
 
   async goto(): Promise<void> {
@@ -111,5 +113,21 @@ export class ProductsPage {
 
   async reloadProducts(): Promise<void> {
     await this.refreshButton.click();
+  }
+
+  /** Reads the three counters in the summary strip above the product table. */
+  async summaryCounts(): Promise<{ total: number; available: number; needsCheck: number }> {
+    const read = async (label: string): Promise<number> => {
+      const value = await this.summaryStrip
+        .locator('div', { hasText: label })
+        .locator('strong')
+        .innerText();
+      return Number(value.trim());
+    };
+    return {
+      total: await read('Total produk'),
+      available: await read('Stok tersedia'),
+      needsCheck: await read('Perlu dicek'),
+    };
   }
 }
