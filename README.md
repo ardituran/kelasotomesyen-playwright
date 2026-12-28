@@ -1,5 +1,7 @@
 # kelasotomesyen-playwright
 
+[![Playwright tests](https://github.com/ardituran/kelasotomesyen-playwright/actions/workflows/playwright.yml/badge.svg)](https://github.com/ardituran/kelasotomesyen-playwright/actions/workflows/playwright.yml)
+
 Playwright + TypeScript end-to-end suite for [test.kelasotomesyen.com](https://test.kelasotomesyen.com), a small product-inventory admin app with a Supabase backend.
 
 The main suite is plain `@playwright/test`: page objects, fixtures, no reporting framework. A small BDD layer with `playwright-bdd` sits next to it, so both styles can be compared in one repo. The point is to show how the awkward parts of this app are handled, and how the same page objects serve both styles.
@@ -107,10 +109,16 @@ Visual baselines were recorded on Linux with Chromium. If a snapshot fails after
 
 ## CI
 
-`.github/workflows/playwright.yml` runs lint, format check, typecheck and `npm test` with one worker on push to `main`, on pull requests and on manual dispatch. Credentials come from the `KLS_OTOMES_EMAIL` and `KLS_OTOMES_PASSWORD` repository secrets; the HTML report is uploaded as an artifact.
+Workflow and run history: [Actions](https://github.com/ardituran/kelasotomesyen-playwright/actions/workflows/playwright.yml).
+
+`.github/workflows/playwright.yml` runs the credential scan, lint, format check, typecheck and `npm test` with one worker on push to `main`, on pull requests and on manual dispatch. Credentials come from the `KLS_OTOMES_EMAIL` and `KLS_OTOMES_PASSWORD` repository secrets; the HTML report is uploaded as an artifact.
 
 ## Notes and limits
 
 - The site is shared and owned by someone else. Tests create data with an `AUTO-<run>-<suffix>` prefix and delete it in teardown. Nothing is left behind on a normal run.
 - No load or performance testing is pointed at this site.
 - Credentials never live in the repo; `.env` is gitignored and only variable names appear in docs.
+
+## License
+
+ISC. See [LICENSE](LICENSE).

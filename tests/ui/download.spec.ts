@@ -1,21 +1,30 @@
 import fs from 'node:fs';
+import { ENV, assertCredentials } from '../../src/config/env';
+import { LoginPage } from '../../src/pages/login-page';
 import { ProductsPage } from '../../src/pages/products-page';
 import { expect, test } from '../fixtures';
 
+// The logout test in auth.spec ends the session for the whole shared account.
+// By the time this file runs, the stored storageState token has no live
+// session on the server, so /api/download/android answers 403. Sign in fresh
+// here so the download request carries a session that still exists.
+test.use({ storageState: { cookies: [], origins: [] } });
+
+async function signInAndOpenProducts(page: import('@playwright/test').Page) {
+  assertCredentials();
+  const login = new LoginPage(page);
+  await login.goto();
+  await login.login(ENV.email, ENV.password);
+
+  const products = new ProductsPage(page);
+  await products.expectLoaded();
+  return products;
+}
+
 test.describe('Android APK download', () => {
   test('the download button serves a non-empty APK file', async ({ page }) => {
-    // The real endpoint answers 403 from some networks, for example GitHub runners.
-    // Stub the file so this test checks the page behaviour, not the network.
-    const apkBytes = Buffer.concat([Buffer.from('PK\u0003\u0004'), Buffer.from('fake-apk-body')]);
-    await page.route('**/api/download/android', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/vnd.android.package-archive',
-        body: apkBytes,
-      }),
-    );
-
-    await new ProductsPage(page).goto();
+    const products = await signInAndOpenProducts(page);
+    await products.expectLoaded();
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Unduh APK Android' }).click();
@@ -39,7 +48,7 @@ test.describe('Android APK download', () => {
       }),
     );
 
-    await new ProductsPage(page).goto();
+    const products = await signInAndOpenProducts(page);
     await page.getByRole('button', { name: 'Unduh APK Android' }).click();
 
     await expect(page.getByRole('alert')).toHaveText('Gagal mengunduh APK. Coba lagi.');
