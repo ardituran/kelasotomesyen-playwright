@@ -18,6 +18,9 @@ The main suite is plain `@playwright/test`: page objects, fixtures, no reporting
 | `tests/api/auth.api.spec.ts`       | Login returns a token; wrong password returns 400.                                                                                                                                                                                 |
 | `tests/api/products.api.spec.ts`   | 401 without or with a malformed token, including write requests; 400 names missing fields; full create → read → update → delete; 404 for an unknown id on read and update; delete is idempotent; `available_date` stored verbatim. |
 | `tests/ui/auth.spec.ts`            | Unauthenticated redirect, valid login, invalid login error, native empty-submit validation, logout.                                                                                                                                |
+| `tests/ui/profile-photo.spec.ts`   | Profile modal open and close, non-image file rejected, PNG preview, remove photo, save to header avatar.                                                                                                                           |
+| `tests/ui/download.spec.ts`        | "Unduh APK Android" downloads `kelas-otomesyen-testapp.apk`, a non-empty zip.                                                                                                                                                      |
+| `tests/ui/api-docs.spec.ts`        | "API playground" opens Swagger in a new tab, lists the operations, loads without a session.                                                                                                                                        |
 | `tests/ui/register.spec.ts`        | Register rules: mismatched passwords, disposable email addresses, terms checkbox must be ticked. No account is created.                                                                                                            |
 | `tests/ui/product-crud.spec.ts`    | Create with datepicker date, edit, delete with native `window.confirm` (accepted and dismissed).                                                                                                                                   |
 | `tests/ui/search-filter.spec.ts`   | Client-side search across pages, empty state, category filter.                                                                                                                                                                     |
@@ -25,12 +28,13 @@ The main suite is plain `@playwright/test`: page objects, fixtures, no reporting
 | `tests/ui/product-status.spec.ts`  | Stock badge at the 0, 1 and 10 boundaries (`Habis`, `Hampir Habis`, `Tersedia`).                                                                                                                                                   |
 | `tests/ui/date-picker.spec.ts`     | Day selection updates label and hidden value; month navigation; popover closes after choosing.                                                                                                                                     |
 | `tests/ui/validation.spec.ts`      | Missing date error, required fields, price multiple of 1000, negative price.                                                                                                                                                       |
+| `tests/ui/mobile.spec.ts`          | Pixel 7 viewport: product list has no page-level horizontal scroll; add product modal fits inside the screen.                                                                                                                      |
 | `tests/ui/summary-refresh.spec.ts` | Refresh button reloads the list; summary strip counts total, available and need-check products.                                                                                                                                    |
 | `tests/ui/accessibility.spec.ts`   | axe scan on the login page, product list and product form; fails on any serious or critical finding not already known on the site.                                                                                                 |
 | `tests/ui/visual.spec.ts`          | Pixel snapshot of the login page and the empty product form against baselines in `tests/ui/visual.spec.ts-snapshots/`.                                                                                                             |
 | `features/*.feature`               | Five Gherkin scenarios (login, create, search, delete) that reuse the same page objects through step definitions in `tests/bdd/steps/`.                                                                                            |
 
-47 tests in total: 10 API, 31 UI, 5 BDD, 1 auth setup.
+55 tests in total: 10 API, 39 UI, 5 BDD, 1 auth setup.
 
 ### BDD layer
 
@@ -60,16 +64,22 @@ tests/bdd/steps/            step definitions for the scenarios
 src/config/env.ts           BASE_URL, API_URL, credential check
 src/api/products-api.ts     thin typed client for /login and /products
 src/data/products.ts        categories, payload builder, Jakarta date helpers
-src/pages/                  login, products list, product form modal, datepicker
+src/pages/                  login, register, products list, product form modal, datepicker, profile modal
 tests/fixtures.ts           runTag, productsApi with cleanup, seedProduct
 tests/auth.setup.ts         logs in once, saves storage state for UI tests
 tests/api, tests/ui         the specs above
 tests/ui/visual.spec.ts-snapshots/  PNG baselines for the visual tests
+docs/how-it-works.md        full explanation for QA at any level
+docs/install.md             install, run, and troubleshooting steps
 ```
+
+New here? Start with [docs/how-it-works.md](docs/how-it-works.md). To run the suite on your own laptop, follow [docs/install.md](docs/install.md).
 
 Locators prefer `data-testid` and fall back to roles or labels where the app has no test id (login submit button, day cells which carry `role="gridcell"`).
 
 ## Running locally
+
+The short version is below. The full guide with troubleshooting is in [docs/install.md](docs/install.md).
 
 ```bash
 npm install
