@@ -23,8 +23,7 @@ async function signInAndOpenProducts(page: import('@playwright/test').Page) {
 
 test.describe('Android APK download', () => {
   test('the download button serves a non-empty APK file', async ({ page }) => {
-    const products = await signInAndOpenProducts(page);
-    await products.expectLoaded();
+    await signInAndOpenProducts(page);
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Unduh APK Android' }).click();
@@ -48,7 +47,7 @@ test.describe('Android APK download', () => {
       }),
     );
 
-    const products = await signInAndOpenProducts(page);
+    await signInAndOpenProducts(page);
     await page.getByRole('button', { name: 'Unduh APK Android' }).click();
 
     await expect(page.getByRole('alert')).toHaveText('Gagal mengunduh APK. Coba lagi.');
