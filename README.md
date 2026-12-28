@@ -13,22 +13,24 @@ The main suite is plain `@playwright/test`: page objects, fixtures, no reporting
 
 ## Coverage
 
-| Spec                              | What it checks                                                                                                                           |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/api/auth.api.spec.ts`      | Login returns a token; wrong password returns 400.                                                                                       |
-| `tests/api/products.api.spec.ts`  | 401 without or with a malformed token; 400 names missing fields; full create → read → update → delete; `available_date` stored verbatim. |
-| `tests/ui/auth.spec.ts`           | Unauthenticated redirect, valid login, invalid login error, native empty-submit validation, logout.                                      |
-| `tests/ui/product-crud.spec.ts`   | Create with datepicker date, edit, delete with native `window.confirm` (accepted and dismissed).                                         |
-| `tests/ui/search-filter.spec.ts`  | Client-side search across pages, empty state, category filter.                                                                           |
-| `tests/ui/pagination.spec.ts`     | Ten rows per page, next and previous page.                                                                                               |
-| `tests/ui/product-status.spec.ts` | Stock badge at the 0, 1 and 10 boundaries (`Habis`, `Hampir Habis`, `Tersedia`).                                                         |
-| `tests/ui/date-picker.spec.ts`    | Day selection updates label and hidden value; month navigation; popover closes after choosing.                                           |
-| `tests/ui/validation.spec.ts`     | Missing date error, required fields, price multiple of 1000, negative price.                                                             |
-| `tests/ui/accessibility.spec.ts`  | axe scan on the login page, product list and product form; fails on any serious or critical finding not already known on the site.       |
-| `tests/ui/visual.spec.ts`         | Pixel snapshot of the login page and the empty product form against baselines in `tests/ui/visual.spec.ts-snapshots/`.                   |
-| `features/*.feature`              | Five Gherkin scenarios (login, create, search, delete) that reuse the same page objects through step definitions in `tests/bdd/steps/`.  |
+| Spec                               | What it checks                                                                                                                                                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/api/auth.api.spec.ts`       | Login returns a token; wrong password returns 400.                                                                                                                                                                                 |
+| `tests/api/products.api.spec.ts`   | 401 without or with a malformed token, including write requests; 400 names missing fields; full create → read → update → delete; 404 for an unknown id on read and update; delete is idempotent; `available_date` stored verbatim. |
+| `tests/ui/auth.spec.ts`            | Unauthenticated redirect, valid login, invalid login error, native empty-submit validation, logout.                                                                                                                                |
+| `tests/ui/register.spec.ts`        | Register rules: mismatched passwords, disposable email addresses, terms checkbox must be ticked. No account is created.                                                                                                            |
+| `tests/ui/product-crud.spec.ts`    | Create with datepicker date, edit, delete with native `window.confirm` (accepted and dismissed).                                                                                                                                   |
+| `tests/ui/search-filter.spec.ts`   | Client-side search across pages, empty state, category filter.                                                                                                                                                                     |
+| `tests/ui/pagination.spec.ts`      | Ten rows per page, next and previous page, page number buttons.                                                                                                                                                                    |
+| `tests/ui/product-status.spec.ts`  | Stock badge at the 0, 1 and 10 boundaries (`Habis`, `Hampir Habis`, `Tersedia`).                                                                                                                                                   |
+| `tests/ui/date-picker.spec.ts`     | Day selection updates label and hidden value; month navigation; popover closes after choosing.                                                                                                                                     |
+| `tests/ui/validation.spec.ts`      | Missing date error, required fields, price multiple of 1000, negative price.                                                                                                                                                       |
+| `tests/ui/summary-refresh.spec.ts` | Refresh button reloads the list; summary strip counts total, available and need-check products.                                                                                                                                    |
+| `tests/ui/accessibility.spec.ts`   | axe scan on the login page, product list and product form; fails on any serious or critical finding not already known on the site.                                                                                                 |
+| `tests/ui/visual.spec.ts`          | Pixel snapshot of the login page and the empty product form against baselines in `tests/ui/visual.spec.ts-snapshots/`.                                                                                                             |
+| `features/*.feature`               | Five Gherkin scenarios (login, create, search, delete) that reuse the same page objects through step definitions in `tests/bdd/steps/`.                                                                                            |
 
-38 tests in total: 7 API, 25 UI, 5 BDD, 1 auth setup.
+47 tests in total: 10 API, 31 UI, 5 BDD, 1 auth setup.
 
 ### BDD layer
 
