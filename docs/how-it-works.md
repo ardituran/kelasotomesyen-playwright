@@ -41,7 +41,7 @@ The site belongs to someone else. Tests treat it as read-mostly: they never fix,
 
 ## 2. What this repo checks
 
-There are 55 automated tests in four kinds. The plain Playwright suite is the source of truth for coverage. The other layers sit on top of it.
+There are 57 automated tests in four kinds. The plain Playwright suite is the source of truth for coverage. The other layers sit on top of it.
 
 | Layer        | File pattern          | Tests | What it proves                                                                                                                                                                               |
 | ------------ | --------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ There are 55 automated tests in four kinds. The plain Playwright suite is the so
 ## 3. How one test run flows
 
 1. **`setup` project runs first.** `tests/auth.setup.ts` logs in through the login page and saves cookies and `localStorage` to `playwright/.auth/user.json`. The file is gitignored because it holds a real session token.
-2. **UI and BDD projects depend on `setup`.** They reuse that saved session, so 39 UI tests do not log in 39 times. The login tests themselves clear the session on purpose with `test.use({ storageState: { cookies: [], origins: [] } })`.
+2. **UI and BDD projects depend on `setup`.** They reuse that saved session, so 40 UI tests do not log in 40 times. The login tests themselves clear the session on purpose with `test.use({ storageState: { cookies: [], origins: [] } })`.
 3. **Each test gets its own fixtures.** `tests/fixtures.ts` adds:
    - `runTag`: a unique prefix like `AUTO-ab12cd`. Every product a test creates starts with it, so tests never collide and cleanup can find its own rows.
    - `productsApi`: a small typed client around the API. It deletes every product with the run prefix after the test, even when the test fails.

@@ -19,7 +19,7 @@ The main suite is plain `@playwright/test`: page objects, fixtures, no reporting
 | `tests/api/products.api.spec.ts`   | 401 without or with a malformed token, including write requests; 400 names missing fields; full create → read → update → delete; 404 for an unknown id on read and update; delete is idempotent; `available_date` stored verbatim. |
 | `tests/ui/auth.spec.ts`            | Unauthenticated redirect, valid login, invalid login error, native empty-submit validation, logout.                                                                                                                                |
 | `tests/ui/profile-photo.spec.ts`   | Profile modal open and close, non-image file rejected, PNG preview, remove photo, save to header avatar.                                                                                                                           |
-| `tests/ui/download.spec.ts`        | "Unduh APK Android" downloads `kelas-otomesyen-testapp.apk`, a non-empty zip.                                                                                                                                                      |
+| `tests/ui/download.spec.ts`        | "Unduh APK Android" downloads `kelas-otomesyen-testapp.apk` as a zip, and shows an alert when the request fails (endpoint stubbed).                                                                                                |
 | `tests/ui/api-docs.spec.ts`        | "API playground" opens Swagger in a new tab, lists the operations, loads without a session.                                                                                                                                        |
 | `tests/ui/register.spec.ts`        | Register rules: mismatched passwords, disposable email addresses, terms checkbox must be ticked. No account is created.                                                                                                            |
 | `tests/ui/product-crud.spec.ts`    | Create with datepicker date, edit, delete with native `window.confirm` (accepted and dismissed).                                                                                                                                   |
@@ -34,7 +34,7 @@ The main suite is plain `@playwright/test`: page objects, fixtures, no reporting
 | `tests/ui/visual.spec.ts`          | Pixel snapshot of the login page and the empty product form against baselines in `tests/ui/visual.spec.ts-snapshots/`.                                                                                                             |
 | `features/*.feature`               | Five Gherkin scenarios (login, create, search, delete) that reuse the same page objects through step definitions in `tests/bdd/steps/`.                                                                                            |
 
-55 tests in total: 10 API, 39 UI, 5 BDD, 1 auth setup.
+57 tests in total: 11 API, 40 UI, 5 BDD, 1 auth setup.
 
 ### BDD layer
 

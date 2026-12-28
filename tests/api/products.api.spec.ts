@@ -81,6 +81,14 @@ test.describe('Products API contract', () => {
     expect(await fetched.json()).toMatchObject({ available_date: date });
   });
 
+  test('GET /download/android without a token returns 401', async ({ request }) => {
+    const response = await request.get(`${ENV.apiURL}/download/android`);
+    expect(response.status()).toBe(401);
+    expect(await response.json()).toMatchObject({
+      error: 'Bearer token wajib diisi melalui Authorize',
+    });
+  });
+
   test('write requests without a token return 401', async ({ request }) => {
     const id = crypto.randomUUID();
     const payload = { name: 'tanpa-token', price: 1000, stock: 1 };

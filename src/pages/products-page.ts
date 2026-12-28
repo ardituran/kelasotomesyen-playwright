@@ -35,7 +35,7 @@ export class ProductsPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto('/products');
+    await this.page.goto('/products', { waitUntil: 'domcontentloaded' });
     await this.expectLoaded();
   }
 
