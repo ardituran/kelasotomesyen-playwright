@@ -59,7 +59,7 @@ There are 57 automated tests in four kinds. The plain Playwright suite is the so
    - `productsApi`: a small typed client around the API. It deletes every product with the run prefix after the test, even when the test fails.
    - `seedProduct`: creates a product through `POST /products` before the test starts, so the UI test does not have to click through the create form just to have data.
 4. **Teardown runs.** After each test, the fixture deletes its `runTag` products. A normal run leaves `0` products behind. The site checks in `tests/ui/summary-refresh.spec.ts` and in CI runs confirm this.
-5. **Reports come out.** Playwright writes an HTML report in `playwright-report/` and keeps traces, screenshots, and videos only for failed tests.
+5. **Reports come out.** Playwright writes an HTML report in `playwright-report/` and keeps screenshots and videos only for failed tests. A trace is kept locally; CI runs with traces off (see section 11).
 
 ## 4. A tour of the folders
 
@@ -144,7 +144,7 @@ If the test fails before cleanup, the `productsApi` fixture still deletes everyt
 | Storage state          | Saved cookies and `localStorage`. It lets tests start already logged in.                                                                   |
 | Auto-waiting assertion | `await expect(locator).toBeVisible()` retries until true or timeout. It replaces fixed sleeps.                                             |
 | Native dialog          | `window.confirm` for delete. Playwright must register `page.once('dialog', ...)` before the click or the click hangs.                      |
-| Trace                  | A recorded timeline of a failed run: DOM snapshots, network, console. Open it from the HTML report.                                        |
+| Trace                  | A recorded timeline of a failed run: DOM snapshots, network, console. Kept locally only; CI turns it off.                                  |
 | Flaky                  | A test that passes and fails without code changes. The site is slow and rate limited, so timeouts and retries are tuned upward on purpose. |
 
 Specific decisions worth knowing:
@@ -211,7 +211,9 @@ The table scrolls sideways inside its own container on a phone, which is allowed
 4. `npm test` with `WORKERS=1`, only when both repo secrets exist
 5. Upload `playwright-report/` as an artifact, kept 14 days
 
-The two secrets are `KLS_OTOMES_EMAIL` and `KLS_OTOMES_PASSWORD`. Without them the workflow passes with a warning and skips the tests. The HTML report is an artifact only. There is no GitHub Pages site, because traces can show what was typed into the login form.
+The two secrets are `KLS_OTOMES_EMAIL` and `KLS_OTOMES_PASSWORD`. Without them the workflow passes with a warning and skips the tests. The HTML report is an artifact only. There is no GitHub Pages site, because the report can show what was typed into the login form.
+
+CI runs with `trace` set to `off`. A trace records request headers, including the `Authorization` bearer token for the test account. Anyone can download artifacts of a public repo, so the CI report holds only screenshots, video, and error context. Run a failing test locally and the trace is kept as usual.
 
 CI gives each failing test one retry. Locally there are no retries, so flakiness shows up sooner.
 
@@ -220,7 +222,7 @@ CI gives each failing test one retry. Locally there are no retries, so flakiness
 1. Open the repo on GitHub, then the Actions tab, then the red run.
 2. Open the `e2e` job. The failing test name is in the `npm test` step.
 3. Download the `playwright-report` artifact, unzip it, and open `index.html`.
-4. In the report, click the red test. Read the error first, then open the trace if needed.
+4. In the report, click the red test. Read the error first, then open the screenshot, video, or error context. For a full trace, run the same test locally.
 5. Common causes, from experience with this site:
    - **`429 Batas latihan tercapai`**: someone else used the site hard, or workers were too high. Wait a minute, keep `WORKERS=1`, run again.
    - **A field or button not found**: the site changed. Open the page, inspect the `data-testid`, update the page object.

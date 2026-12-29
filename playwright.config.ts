@@ -26,7 +26,10 @@ export default defineConfig({
     baseURL,
     locale: 'id-ID',
     timezoneId: 'Asia/Jakarta',
-    trace: 'retain-on-failure',
+    // A trace records request headers, including the Authorization bearer
+    // token. Artifacts of this public repo are readable by anyone, so traces
+    // stay local and CI keeps screenshots, video, and the error context.
+    trace: process.env.CI ? 'off' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
