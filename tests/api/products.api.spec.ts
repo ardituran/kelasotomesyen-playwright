@@ -37,6 +37,7 @@ test.describe('Products API contract', () => {
     'creates, reads, updates and deletes a product',
     { tag: '@smoke' },
     async ({ productsApi, runTag }) => {
+      // Create, read, update, then delete the same product over HTTP.
       const payload = productPayload({ name: `${runTag}-api-crud`, price: 21_000 });
 
       const created = await productsApi.create(payload);
@@ -67,6 +68,7 @@ test.describe('Products API contract', () => {
       const deleted = await productsApi.remove(product.id);
       expect(deleted.status()).toBe(204);
 
+      // A deleted product answers 404 on the next read.
       const afterDelete = await productsApi.get(product.id);
       expect(afterDelete.status()).toBe(404);
       expect(await afterDelete.json()).toMatchObject({ error: 'Produk tidak ditemukan' });

@@ -20,6 +20,7 @@ export function dayLabel(date: Date): string {
   return `${date.getUTCDate()} ${INDONESIAN_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
+// Builds the month heading label, for example "Desember 2026".
 export function monthLabel(date: Date): string {
   return `${INDONESIAN_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
@@ -46,6 +47,7 @@ export class DatePicker {
     this.nextMonthButton = this.popover.getByRole('button', { name: 'Bulan berikutnya' });
   }
 
+  // Opens the popover only when it is still closed.
   async open(): Promise<void> {
     if (!(await this.popover.isVisible())) {
       await this.trigger.click();

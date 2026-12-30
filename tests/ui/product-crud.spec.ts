@@ -18,6 +18,7 @@ test.describe('Product CRUD (UI)', () => {
       const name = `${runTag}-ui-create`;
       const availableDate = addDays(todayInJakarta(), 10);
 
+      // Create through the form, using a date from the custom calendar.
       await form.fill({
         name,
         price: '15000',
@@ -33,6 +34,7 @@ test.describe('Product CRUD (UI)', () => {
       await form.submit();
       await form.expectClosed();
 
+      // The table must show the new row with the right price and stock badge.
       await products.search(name);
       const row = products.rowByName(name);
       await expect(row).toBeVisible();
@@ -50,6 +52,7 @@ test.describe('Product CRUD (UI)', () => {
   );
 
   test('edits an existing product', async ({ page, runTag, seedProduct }) => {
+    // Seed a product through the API, then edit it from the UI.
     const product = await seedProduct({
       name: `${runTag}-ui-edit`,
       price: 20_000,
@@ -90,6 +93,7 @@ test.describe('Product CRUD (UI)', () => {
     await products.search(product.name);
     await expect(products.rowByName(product.name)).toBeVisible();
 
+    // Accept the native confirm dialog, then check that the row is gone.
     const message = await products.deleteProduct(product.name);
 
     expect(message).toBe('Hapus produk ini? Tindakan ini tidak dapat dibatalkan.');

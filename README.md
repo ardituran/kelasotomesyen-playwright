@@ -6,6 +6,29 @@ Playwright + TypeScript end-to-end suite for [test.kelasotomesyen.com](https://t
 
 The main suite is plain `@playwright/test`: page objects, fixtures, no reporting framework. A small BDD layer with `playwright-bdd` sits next to it, so both styles can be compared in one repo. The point is to show how the awkward parts of this app are handled, and how the same page objects serve both styles.
 
+## Repo card
+
+- **What is this?** A Playwright + TypeScript test suite for `test.kelasotomesyen.com`, a small product-inventory training app.
+- **What is it for?** A portfolio repo. It shows E2E tests, API tests, BDD, accessibility, and visual checks in one place.
+- **How does it run?** Clone, run `npm ci`, install Chromium, fill `.env`, then run `npm test`. Steps are in [docs/install.md](docs/install.md).
+- **What do I need?** Node.js 22 LTS or newer, npm, Git, and one test account on the site.
+- **What are the limits?** No load testing, no real account creation, no server session logout. The site is shared and rate limited, so tests run with one worker.
+
+### Frequently asked questions
+
+**Why does a run stop with `429 Batas latihan tercapai`?** The site limits requests per minute. Wait one minute, set `WORKERS=1`, then run again. The API client already retries a `429` three times.
+
+**Why do I see 57 tests but only 5 BDD scenarios?** The plain Playwright specs are the source of truth: 11 API tests, 40 UI tests, 5 BDD tests, and 1 auth setup. The BDD layer is a small teaching example that reuses the same page objects.
+
+**Can I use an AI assistant on this repo?** Yes. Read [docs/maintain-with-ai.md](docs/maintain-with-ai.md) first. It lists ready-to-paste prompts and the files an AI must not touch.
+
+## Docs
+
+- [docs/install.md](docs/install.md): install, run, and troubleshooting steps in simple English.
+- [docs/how-it-works.md](docs/how-it-works.md): the design, the folders, and how to read a red run in simple English.
+- [docs/cara-kerja-id.md](docs/cara-kerja-id.md): cara pasang dan cara kerja repo dalam bahasa Indonesia casual.
+- [docs/maintain-with-ai.md](docs/maintain-with-ai.md): how to change this repo with an AI assistant, with prompts and rules.
+
 ## What this repo shows
 
 1. **API data setup before the UI test.** Products are seeded through `POST /api/products` and removed afterwards, so UI tests start from a known state without clicking through a create form first.
@@ -73,6 +96,8 @@ tests/api, tests/ui         the specs above
 tests/ui/visual.spec.ts-snapshots/  PNG baselines for the visual tests
 docs/how-it-works.md        full explanation for QA at any level
 docs/install.md             install, run, and troubleshooting steps
+docs/cara-kerja-id.md       the same guide in casual Indonesian
+docs/maintain-with-ai.md    prompts and rules for changing this repo with AI
 ```
 
 New here? Start with [docs/how-it-works.md](docs/how-it-works.md). To run the suite on your own laptop, follow [docs/install.md](docs/install.md).
