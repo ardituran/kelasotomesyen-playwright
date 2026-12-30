@@ -36,11 +36,13 @@ export class ProductFormModal {
     this.datePicker = new DatePicker(page);
   }
 
+  // Waits until the modal and the name field are visible.
   async expectOpen(): Promise<void> {
     await expect(this.root).toBeVisible();
     await expect(this.nameInput).toBeVisible();
   }
 
+  // Fills only the fields the caller passed in.
   async fill(values: ProductFormValues): Promise<void> {
     if (values.name !== undefined) await this.nameInput.fill(values.name);
     if (values.price !== undefined) await this.priceInput.fill(values.price);
@@ -49,15 +51,18 @@ export class ProductFormModal {
     if (values.description !== undefined) await this.descriptionInput.fill(values.description);
   }
 
+  // Saves the form.
   async submit(): Promise<void> {
     await this.submitButton.click();
   }
 
+  // Closes the form without saving.
   async cancel(): Promise<void> {
     await this.cancelButton.click();
     await expect(this.root).toBeHidden();
   }
 
+  // Waits until the modal is hidden.
   async expectClosed(): Promise<void> {
     await expect(this.root).toBeHidden();
   }

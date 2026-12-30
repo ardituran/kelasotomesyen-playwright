@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
 
+/** Page object for the /register page. */
 export class RegisterPage {
   readonly fullNameInput: Locator;
   readonly emailInput: Locator;
@@ -19,11 +20,13 @@ export class RegisterPage {
     this.errorMessage = page.getByTestId('register-error');
   }
 
+  // Opens the register page and waits for the name field.
   async goto(): Promise<void> {
     await this.page.goto('/register', { waitUntil: 'domcontentloaded' });
     await expect(this.fullNameInput).toBeVisible();
   }
 
+  // Fills every field and sets the terms checkbox.
   async fill(form: {
     fullName: string;
     email: string;
@@ -38,6 +41,7 @@ export class RegisterPage {
     await this.termsCheckbox.setChecked(form.agreeTerms);
   }
 
+  // Sends the register form.
   async submit(): Promise<void> {
     await this.submitButton.click();
   }

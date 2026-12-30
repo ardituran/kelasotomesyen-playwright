@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
 
+/** Page object for the /login page. */
 export class LoginPage {
   readonly emailInput: Locator;
   readonly passwordInput: Locator;
@@ -14,17 +15,20 @@ export class LoginPage {
     this.errorMessage = page.getByTestId('login-error');
   }
 
+  // Opens the login page and waits for the email field.
   async goto(): Promise<void> {
     await this.page.goto('/login', { waitUntil: 'domcontentloaded' });
     await expect(this.emailInput).toBeVisible();
   }
 
+  // Fills the email and password, then clicks the submit button.
   async login(email: string, password: string): Promise<void> {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
     await this.submitButton.click();
   }
 
+  // Waits until the submit button is visible on screen.
   async expectVisible(): Promise<void> {
     await expect(this.submitButton).toBeVisible();
   }

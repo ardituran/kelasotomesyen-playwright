@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
 
+/** Page object for the profile modal that previews a profile photo. */
 export class ProfileModal {
   readonly dialog: Locator;
   readonly photoInput: Locator;
@@ -17,6 +18,7 @@ export class ProfileModal {
     this.closeButton = this.dialog.getByRole('button', { name: 'Tutup profil' });
   }
 
+  // Opens the modal from the profile button in the top bar.
   async open(): Promise<void> {
     await this.page.getByRole('button', { name: 'Buka profil dan unggah foto' }).click();
     await expect(this.dialog).toBeVisible();
