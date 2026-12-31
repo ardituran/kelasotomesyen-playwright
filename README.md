@@ -75,7 +75,7 @@ tests/api, tests/ui         the specs above
 tests/ui/visual.spec.ts-snapshots/  PNG baselines for the visual tests
 docs/how-it-works.md        full explanation for QA at any level
 docs/install.md             install, run, and troubleshooting steps
-docs/cara-kerja-id.md       the same guide in casual Indonesian
+docs/how-it-works-id.md       the same guide in casual Indonesian
 docs/maintain-with-ai.md    prompts and rules for changing this repo with AI
 ```
 

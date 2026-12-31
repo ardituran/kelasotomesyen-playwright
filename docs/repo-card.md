@@ -22,5 +22,5 @@ Repo overview, FAQ, and docs index kept out of [README.md](../README.md).
 
 - [install.md](install.md): install, run, and troubleshooting steps in simple English.
 - [how-it-works.md](how-it-works.md): the design, the folders, and how to read a red run in simple English.
-- [cara-kerja-id.md](cara-kerja-id.md): cara pasang dan cara kerja repo dalam bahasa Indonesia casual.
+- [how-it-works-id.md](how-it-works-id.md): cara pasang dan cara kerja repo dalam bahasa Indonesia casual.
 - [maintain-with-ai.md](maintain-with-ai.md): how to change this repo with an AI assistant, with prompts and rules.
